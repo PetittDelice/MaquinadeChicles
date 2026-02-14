@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Máquina de Chicles - Petit Délice</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #3e2723 0%, #5d4037 50%, #3e2723 100%);
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header-title {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .header-title h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: bold;
+      color: #fdf6e3;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .gumball-emoji {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .subtitle {
+      font-size: clamp(1.25rem, 3vw, 1.5rem);
+      font-weight: 600;
+      color: #d4a574;
+      margin-bottom: 0.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tab-btn {
+      padding: 1rem 2rem;
+      border: 3px solid #8d6e63;
+      border-radius: 1rem;
+      background: #f8f3ed;
+      color: #3e2723;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .tab-btn.active {
+      background: #d4a574;
+      border-color: #6d4c41;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 1024px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(135deg, #f8f3ed 0%, #efe8dc 100%);
+      border: 3px solid #8d6e63;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #3e2723;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .edit-grid {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .edit-item {
+      background: white;
+      border: 2px solid #8d6e63;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .edit-color {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.2);
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .edit-label {
+      font-weight: bold;
+      color: #3e2723;
+      font-size: 0.875rem;
+    }
+
+    .edit-input {
+      padding: 0.5rem;
+      border: 2px solid #8d6e63;
+      border-radius: 0.5rem;
+      width: 80px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .range-edit-item {
+      background: white;
+      border: 2px solid #8d6e63;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .range-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .range-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .range-input-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #6d4c41;
+    }
+
+    .range-input {
+      padding: 0.5rem;
+      border: 2px solid #8d6e63;
+      border-radius: 0.5rem;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .prize-input {
+      padding: 0.75rem;
+      border: 2px solid #8d6e63;
+      border-radius: 0.5rem;
+      width: 100%;
+      font-size: 0.875rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1.25rem;
+      border: none;
+      border-radius: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: scale(1.05);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d4a574 0%, #a67c52 100%);
+      color: #fdf6e3;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%);
+      color: #fdf6e3;
+      margin-top: 0.5rem;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+      color: white;
+    }
+
+    .machine-container {
+      text-align: center;
+    }
+
+    .gumball-machine {
+      position: relative;
+      margin: 2rem auto;
+      max-width: 400px;
+    }
+
+    .machine-globe {
+      width: 300px;
+      height: 300px;
+      margin: 0 auto;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), transparent 60%),
+                  linear-gradient(135deg, rgba(193, 154, 107, 0.3) 0%, rgba(141, 110, 99, 0.3) 100%);
+      border-radius: 50%;
+      border: 8px solid #6d4c41;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 
+        inset 0 0 40px rgba(0,0,0,0.1),
+        0 10px 30px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .gumballs-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .gumball {
+      position: absolute;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      border: none;
+      box-shadow: 
+        inset -4px -4px 12px rgba(0,0,0,0.25),
+        inset 4px 4px 12px rgba(255,255,255,0.6),
+        3px 3px 15px rgba(0,0,0,0.3);
+      animation: float 4s ease-in-out infinite;
+      transition: transform 0.3s ease;
+    }
+
+    .gumball:hover {
+      transform: scale(1.15);
+      z-index: 10;
+    }
+    
+    .gumball::before {
+      content: '';
+      position: absolute;
+      top: 15%;
+      left: 20%;
+      width: 35%;
+      height: 35%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), transparent);
+      border-radius: 50%;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-8px) rotate(5deg); }
+      50% { transform: translateY(-3px) rotate(-5deg); }
+      75% { transform: translateY(-10px) rotate(3deg); }
+    }
+
+    .machine-base {
+      width: 200px;
+      height: 120px;
+      margin: -20px auto 0;
+      background: linear-gradient(135deg, #6d4c41 0%, #4e342e 100%);
+      border-radius: 0 0 20px 20px;
+      border: 8px solid #3e2723;
+      border-top: none;
+      position: relative;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    }
+
+    .dispenser {
+      width: 80px;
+      height: 40px;
+      background: #3e2723;
+      border-radius: 10px;
+      margin: 20px auto;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      background: linear-gradient(135deg, #e8d5c4 0%, #d4a574 100%);
+      border: 3px solid #8d6e63;
+      border-radius: 1rem;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #6d4c41;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #3e2723;
+    }
+
+    .dice-section {
+      margin-top: 1.5rem;
+    }
+
+    .dice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .dice-input-wrapper {
+      position: relative;
+    }
+
+    .dice-input {
+      width: 100%;
+      padding: 1rem;
+      border: 3px solid #8d6e63;
+      border-radius: 1rem;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #3e2723;
+      background: white;
+      transition: transform 0.2s;
+    }
+
+    .dice-input:focus {
+      outline: none;
+      transform: scale(1.05);
+      border-color: #d4a574;
+    }
+
+    .dice-label {
+      position: absolute;
+      top: -0.5rem;
+      left: 0.5rem;
+      background: #d4a574;
+      color: #3e2723;
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    .total-display {
+      background: linear-gradient(135deg, #a67c52 0%, #8d6e63 100%);
+      border-radius: 1rem;
+      padding: 1rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .total-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #fdf6e3;
+      opacity: 0.9;
+    }
+
+    .total-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #fdf6e3;
+    }
+
+    .info-text {
+      text-align: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #8d6e63;
+      margin-bottom: 1rem;
+    }
+
+    .result-card {
+      background: linear-gradient(135deg, #d4a574 0%, #c19a6b 100%);
+      border: 3px solid #8d6e63;
+      border-radius: 1.5rem;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      display: none;
+      margin-top: 1.5rem;
+    }
+
+    .result-card.show {
+      display: block;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-emoji {
+      font-size: 4rem;
+      margin: 1rem 0;
+    }
+
+    .result-title {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #fdf6e3;
+      margin-bottom: 1rem;
+    }
+
+    .result-prize {
+      background: rgba(255,255,255,0.3);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin: 1rem 0;
+    }
+
+    .result-prize-text {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #3e2723;
+    }
+
+    .purchase-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .purchase-title {
+      font-size: 1.125rem;
+      font-weight: bold;
+      color: #3e2723;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .purchase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .purchase-btn {
+      padding: 1rem;
+      border: 3px solid #8d6e63;
+      border-radius: 1rem;
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .purchase-btn:hover {
+      transform: scale(1.05);
+      background: #d4a574;
+    }
+
+    .purchase-btn.active {
+      background: #d4a574;
+      border-color: #6d4c41;
+    }
+
+    .purchase-plays {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #3e2723;
+      display: block;
+    }
+
+    .purchase-price {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #6d4c41;
+    }
+
+    .colors-legend {
+      margin-top: 1.5rem;
+    }
+
+    .legend-title {
+      font-size: 1.125rem;
+      font-weight: bold;
+      color: #3e2723;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .legend-item {
+      background: white;
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      border: 2px solid;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .legend-color {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.2);
+      flex-shrink: 0;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .legend-info {
+      flex: 1;
+    }
+
+    .legend-range {
+      font-size: 0.875rem;
+      font-weight: bold;
+      color: #3e2723;
+    }
+
+    .legend-text {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #6d4c41;
+    }
+
+    .history-section {
+      margin-top: 1.5rem;
+    }
+
+    .history-title {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #3e2723;
+      margin-bottom: 1rem;
+    }
+
+    .history-list {
+      max-height: 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .history-item {
+      border-radius: 0.75rem;
+      padding: 1rem;
+      border: 2px solid;
+    }
+
+    .history-item.positive {
+      background: #c8e6c9;
+      border-color: #4caf50;
+    }
+
+    .history-item.negative {
+      background: #ffcdd2;
+      border-color: #f44336;
+    }
+
+    .history-item.neutral {
+      background: #fff9c4;
+      border-color: #fbc02d;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .history-play {
+      font-weight: bold;
+      font-size: 1.125rem;
+      color: #3e2723;
+    }
+
+    .history-balls {
+      font-family: monospace;
+      font-weight: bold;
+      color: #3e2723;
+    }
+
+    .history-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .history-ball {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .history-emoji {
+      font-size: 1.5rem;
+    }
+
+    .history-prize {
+      font-weight: 600;
+      color: #3e2723;
+      text-align: right;
+      font-size: 0.875rem;
+    }
+
+    .final-prize-section {
+      background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+      border: 4px solid #d4a574;
+      border-radius: 1.5rem;
+      padding: 2rem;
+      text-align: center;
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .final-prize-section.show {
+      display: block;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    .final-prize-title {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #3e2723;
+      margin-bottom: 1rem;
+    }
+
+    .final-prize-emoji {
+      font-size: 5rem;
+      margin: 1rem 0;
+    }
+
+    .final-prize-text {
+      font-size: 1.75rem;
+      font-weight: bold;
+      color: #3e2723;
+      margin: 1rem 0;
+    }
+
+    .final-total-points {
+      background: rgba(0,0,0,0.2);
+      border-radius: 1rem;
+      padding: 1rem;
+      margin: 1rem 0;
+      font-size: 2rem;
+      font-weight: bold;
+      color: #3e2723;
+    }
+
+    .warning-box {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      font-weight: 600;
+      color: #856404;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-title">
+        <span class="gumball-emoji">🍰</span>
+        <h1>Máquina de Chicles</h1>
+        <span class="gumball-emoji">🎰</span>
+      </div>
+      <p class="subtitle">✨ Petit Délice ✨</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="play">🎰 Jugar</button>
+      <button class="tab-btn" data-tab="config-balls">⚙️ Configurar Bolas</button>
+      <button class="tab-btn" data-tab="config-prizes">🏆 Configurar Premios</button>
+    </div>
+
+    <!-- Play Tab -->
+    <div class="tab-content active" id="playTab">
+      <div class="grid">
+        <!-- Left Column -->
+        <div>
+          <!-- Gumball Machine -->
+          <div class="card machine-container" style="margin-top: 1.5rem;">
+            <div class="gumball-machine">
+              <div class="machine-globe">
+                <div class="gumballs-container" id="gumballsDisplay"></div>
+              </div>
+              <div class="machine-base">
+                <div class="dispenser"></div>
+              </div>
+            </div>
+          </div>
+
+<!-- Purchase Options -->
+<div class="card purchase-section">
+  <h3 class="purchase-title">🎫 Compra tus Partidas</h3>
+  <div class="purchase-grid">
+    <button class="purchase-btn" data-plays="1" data-price="2000">
+                <span class="purchase-plays">1</span>
+                <span class="purchase-price">2.000€</span>
+              </button>
+              <button class="purchase-btn" data-plays="3" data-price="5500">
+                <span class="purchase-plays">3</span>
+                <span class="purchase-price">5.500€</span>
+              </button>
+              <button class="purchase-btn" data-plays="5" data-price="9000">
+                <span class="purchase-plays">5</span>
+                <span class="purchase-price">9.000€</span>
+              </button>
+              <button class="purchase-btn" data-plays="10" data-price="17000">
+                <span class="purchase-plays">10</span>
+                <span class="purchase-price">17.000€</span>
+              </button>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-label">Partidas Restantes</div>
+                <div class="stat-value" id="playsRemaining">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Puntos Totales</div>
+                <div class="stat-value" id="totalAccumulatedPoints">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ball Input -->
+          <div class="card" style="margin-top: 1.5rem;">
+            <div class="dice-section">
+              <div class="dice-grid" id="ballGrid"></div>
+              <div class="total-display">
+                <div class="total-label">Total de Puntos</div>
+                <div class="total-value" id="totalValue">0</div>
+              </div>
+              <p class="info-text">🎲 Introduce los números de las bolas (1-12)</p>
+              <button class="btn btn-primary" id="spinBtn" disabled>🎰 Girar Máquina</button>
+              <button class="btn btn-secondary" id="resetBtn">🔄 Nueva Jugada</button>
+            </div>
+          </div>
+
+          <!-- Result Card -->
+          <div class="result-card" id="resultCard">
+            <div class="result-emoji" id="resultEmoji">🎉</div>
+            <h2 class="result-title" id="resultTitle">¡Felicidades!</h2>
+            <div class="result-prize">
+              <p class="result-prize-text" id="resultPrize"></p>
+            </div>
+          </div>
+
+          <!-- Final Prize -->
+          <div class="final-prize-section" id="finalPrizeSection">
+            <h2 class="final-prize-title">🎊 ¡Partidas Completadas! 🎊</h2>
+            <div class="final-prize-emoji" id="finalPrizeEmoji">🏆</div>
+            <div class="final-total-points">
+              Total Acumulado: <span id="finalTotalPoints">0</span> puntos
+            </div>
+            <div class="result-prize">
+              <p class="final-prize-text" id="finalPrizeText"></p>
+            </div>
+            <button class="btn btn-primary" onclick="location.reload()">🔄 Jugar de Nuevo</button>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+          <!-- Colors Legend -->
+          <div class="card colors-legend">
+            <h3 class="legend-title">🎨 Valores de las Bolas</h3>
+            <div class="legend-grid" id="legendGrid"></div>
+          </div>
+
+          <!-- History -->
+          <div class="card history-section">
+            <h3 class="history-title">📜 Historial de Jugadas</h3>
+            <div class="history-list" id="historyList">
+              <p style="text-align: center; color: #8d6e63; font-style: italic;">No hay jugadas todavía</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Config Balls Tab -->
+    <div class="tab-content" id="config-ballsTab">
+      <div class="card">
+        <h3 class="section-title">⚙️ Configurar Valores de las Bolas</h3>
+        <div class="edit-grid" id="ballsEditGrid"></div>
+        <button class="btn btn-success" id="saveBallsBtn">💾 Guardar Cambios</button>
+      </div>
+    </div>
+
+    <!-- Config Prizes Tab -->
+    <div class="tab-content" id="config-prizesTab">
+      <div class="card">
+        <h3 class="section-title">🏆 Configurar Rangos y Premios</h3>
+        <div class="warning-box">
+          📊 Define los rangos de puntos y sus premios correspondientes
+        </div>
+        <div class="edit-grid" id="prizesEditGrid"></div>
+        <button class="btn btn-success" id="savePrizesBtn">💾 Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ballColors = [
+      { number: 1, name: 'Amarilla', emoji: '🟡', color: '#f1c40f', points: 3, type: 'positive' },
+      { number: 2, name: 'Azul', emoji: '🔵', color: '#3498db', points: -8, type: 'negative' },
+      { number: 3, name: 'Roja', emoji: '🔴', color: '#e74c3c', points: 5, type: 'positive' },
+      { number: 4, name: 'Verde', emoji: '🟢', color: '#2ecc71', points: -3, type: 'negative' },
+      { number: 5, name: 'Morada', emoji: '🟣', color: '#9b59b6', points: 10, type: 'positive' },
+      { number: 6, name: 'Naranja', emoji: '🟠', color: '#e67e22', points: -5, type: 'negative' },
+      { number: 7, name: 'Rosa', emoji: '🩷', color: '#e91e63', points: 7, type: 'positive' },
+      { number: 8, name: 'Turquesa', emoji: '🩵', color: '#1abc9c', points: -2, type: 'negative' },
+      { number: 9, name: 'Dorada', emoji: '🟡', color: '#ffd700', points: 15, type: 'special' },
+      { number: 10, name: 'Plateada', emoji: '⚪', color: '#95a5a6', points: -10, type: 'negative' },
+      { number: 11, name: 'Bronce', emoji: '🟤', color: '#8d6e63', points: 8, type: 'positive' },
+      { number: 12, name: 'Negro', emoji: '⚫', color: '#34495e', points: -15, type: 'negative' }
+    ];
+
+    const gumballColors = [
+      '#f1c40f', '#3498db', '#e74c3c', '#2ecc71', '#9b59b6', '#e67e22',
+      '#e91e63', '#1abc9c', '#ffd700', '#95a5a6', '#8d6e63', '#34495e'
+    ];
+
+    let ranges = [
+      { min: -999, max: -50, name: 'Petit Booh', emoji: '❌', prize: 'Petit Booh - 500€', prizeValue: 500, color: '#e74c3c', type: 'negative' },
+      { min: -49, max: -1, name: 'Inténtalo de Nuevo', emoji: '🔄', prize: 'Inténtalo de Nuevo', prizeValue: 0, color: '#f39c12', type: 'neutral' },
+      { min: 0, max: 10, name: 'Comida Gratis', emoji: '🍰', prize: '1 Comida Exclusiva Gratis - 500€', prizeValue: 500, color: '#9b59b6', type: 'positive' },
+      { min: 11, max: 20, name: 'Bebida Gratis', emoji: '🧁', prize: '1 Bebida Exclusiva Gratis - 500€', prizeValue: 500, color: '#1abc9c', type: 'positive' },
+      { min: 21, max: 30, name: 'Combo Gratis', emoji: '🎂', prize: '1 Comida + 1 Bebida Gratis - 1.000€', prizeValue: 1000, color: '#e67e22', type: 'positive' },
+      { min: 31, max: 50, name: 'Pack Dulce', emoji: '💰', prize: 'Pack Dulce - 2.000€', prizeValue: 2000, color: '#2ecc71', type: 'positive' },
+      { min: 51, max: 75, name: 'Pack Premium', emoji: '💵', prize: 'Pack Premium - 5.000€', prizeValue: 5000, color: '#34495e', type: 'positive' },
+      { min: 76, max: 100, name: 'Descuento 10%', emoji: '🎫', prize: 'Descuento 10% en Compras', prizeValue: 0, color: '#95a5a6', type: 'positive' },
+      { min: 101, max: 150, name: 'Descuento 25%', emoji: '🎟️', prize: 'Descuento 25% en Compras', prizeValue: 0, color: '#3498db', type: 'positive' },
+      { min: 151, max: 200, name: 'Pack VIP', emoji: '👑', prize: 'Pack VIP - 10.000€', prizeValue: 10000, color: '#8e44ad', type: 'positive' },
+      { min: 201, max: 300, name: 'Pack Exclusivo', emoji: '💎', prize: 'Pack Exclusivo - 20.000€', prizeValue: 20000, color: '#16a085', type: 'positive' },
+      { min: 301, max: 999, name: 'GRAN PREMIO', emoji: '🏆', prize: 'GRAN PREMIO - 50.000€', prizeValue: 50000, color: '#ffd700', type: 'special' }
+    ];
+
+    let purchasedPlays = 0;
+    let playsRemaining = 0;
+    let totalAccumulatedPoints = 0;
+    let ballValues = ['', '', '', '', '', ''];
+    let history = [];
+
+    // Tab Management
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(tab + 'Tab').classList.add('active');
+      });
+    });
+
+    // Balls Configuration
+    function renderBallsEdit() {
+      const grid = document.getElementById('ballsEditGrid');
+      grid.innerHTML = ballColors.map((ball, index) => `
+        <div class="edit-item">
+          <div class="edit-color" style="background: ${ball.color};">
+            ${ball.emoji}
+          </div>
+          <div class="edit-info">
+            <div class="edit-label">Bola ${ball.number} - ${ball.name}</div>
+          </div>
+          <input type="number" class="edit-input" data-ball-index="${index}" value="${ball.points}" placeholder="Puntos">
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('saveBallsBtn').addEventListener('click', () => {
+      document.querySelectorAll('[data-ball-index]').forEach(input => {
+        const index = parseInt(input.dataset.ballIndex);
+        const points = parseInt(input.value) || 0;
+        ballColors[index].points = points;
+        ballColors[index].type = points > 0 ? 'positive' : points < 0 ? 'negative' : 'neutral';
+      });
+      renderLegend();
+      alert('✅ Valores de bolas guardados correctamente');
+    });
+
+    // Prizes Configuration
+    function renderPrizesEdit() {
+      const grid = document.getElementById('prizesEditGrid');
+      grid.innerHTML = ranges.map((range, index) => `
+        <div class="range-edit-item">
+          <div class="range-header">
+            <div class="range-input-group">
+              <label class="range-input-label">Puntos Mínimos</label>
+              <input type="number" class="range-input" data-range-index="${index}" data-field="min" value="${range.min}">
+            </div>
+            <div class="range-input-group">
+              <label class="range-input-label">Puntos Máximos</label>
+              <input type="number" class="range-input" data-range-index="${index}" data-field="max" value="${range.max}">
+            </div>
+          </div>
+          <div class="range-input-group">
+            <label class="range-input-label">Nombre del Premio</label>
+            <input type="text" class="prize-input" data-range-index="${index}" data-field="name" value="${range.name}">
+          </div>
+          <div class="range-input-group">
+            <label class="range-input-label">Descripción del Premio</label>
+            <input type="text" class="prize-input" data-range-index="${index}" data-field="prize" value="${range.prize}">
+          </div>
+          <div class="range-input-group">
+            <label class="range-input-label">Valor del Premio (€)</label>
+            <input type="number" class="range-input" data-range-index="${index}" data-field="prizeValue" value="${range.prizeValue}">
+          </div>
+          <div class="range-input-group">
+            <label class="range-input-label">Emoji</label>
+            <input type="text" class="range-input" data-range-index="${index}" data-field="emoji" value="${range.emoji}" maxlength="2">
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('savePrizesBtn').addEventListener('click', () => {
+      document.querySelectorAll('[data-range-index]').forEach(input => {
+        const index = parseInt(input.dataset.rangeIndex);
+        const field = input.dataset.field;
+        let value = input.value;
+        
+        if (field === 'min' || field === 'max' || field === 'prizeValue') {
+          value = parseInt(value) || 0;
+        }
+        
+        ranges[index][field] = value;
+      });
+      alert('✅ Rangos y premios guardados correctamente');
+    });
+
+    // Game Functions
+    function getRandomPosition() {
+      const angle = Math.random() * Math.PI * 2;
+      const radius = Math.random() * 100 + 20;
+      const x = 50 + Math.cos(angle) * (radius / 2);
+      const y = 50 + Math.sin(angle) * (radius / 2);
+      return { x, y };
+    }
+
+    function renderGumballs() {
+      const container = document.getElementById('gumballsDisplay');
+      const gumballs = [];
+      
+      for (let i = 0; i < 20; i++) {
+        const color = gumballColors[Math.floor(Math.random() * gumballColors.length)];
+        const pos = getRandomPosition();
+        const delay = Math.random() * 3;
+        
+        gumballs.push(`
+          <div class="gumball" style="
+            background: ${color};
+            left: ${pos.x}%;
+            top: ${pos.y}%;
+            animation-delay: ${delay}s;
+          "></div>
+        `);
+      }
+      
+      container.innerHTML = gumballs.join('');
+    }
+
+    function renderBallInputs() {
+      const ballGrid = document.getElementById('ballGrid');
+      ballGrid.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'dice-input-wrapper';
+        wrapper.innerHTML = `
+          <input type="number" min="1" max="12" class="dice-input" data-index="${i}" placeholder="${i + 1}" value="${ballValues[i]}">
+          <span class="dice-label">Bola ${i + 1}</span>
+        `;
+        ballGrid.appendChild(wrapper);
+      }
+      
+      document.querySelectorAll('.dice-input').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.dataset.index);
+          const val = e.target.value;
+          if (val === '' || (parseInt(val) >= 1 && parseInt(val) <= 12)) {
+            ballValues[idx] = val;
+          } else {
+            e.target.value = ballValues[idx];
+          }
+          updateTotal();
+        });
+      });
+    }
+
+    function updateTotal() {
+      const validBalls = ballValues.filter(b => b !== '').map(b => parseInt(b));
+      let total = 0;
+      
+      validBalls.forEach(ballNum => {
+        const ball = ballColors.find(b => b.number === ballNum);
+        if (ball) {
+          total += ball.points;
+        }
+      });
+      
+      document.getElementById('totalValue').textContent = total;
+      
+      const spinBtn = document.getElementById('spinBtn');
+      spinBtn.disabled = validBalls.length === 0 || playsRemaining === 0;
+    }
+
+    function getPrizeForTotal(total) {
+      const range = getRangeForTotal(total);
+      return range ? range.prize : 'Inténtalo de Nuevo';
+    }
+
+    function getRangeForTotal(total) {
+      return ranges.find(r => total >= r.min && total <= r.max) || ranges[1];
+    }
+
+    function renderLegend() {
+      const legendGrid = document.getElementById('legendGrid');
+      legendGrid.innerHTML = ballColors.map(ball => `
+        <div class="legend-item" style="border-color: ${ball.color};">
+          <div class="legend-color" style="background: ${ball.color};">
+            ${ball.emoji}
+          </div>
+          <div class="legend-info">
+            <div class="legend-range">Bola ${ball.number} - ${ball.name}</div>
+            <div class="legend-text">${ball.points >= 0 ? '+' : ''}${ball.points} puntos</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handlePurchase(plays, price) {
+      purchasedPlays = plays;
+      playsRemaining = plays;
+      totalAccumulatedPoints = 0;
+      history = [];
+      
+      document.getElementById('playsRemaining').textContent = playsRemaining;
+      document.getElementById('totalAccumulatedPoints').textContent = totalAccumulatedPoints;
+      document.getElementById('spinBtn').disabled = false;
+      
+      document.querySelectorAll('.purchase-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.closest('.purchase-btn').classList.add('active');
+      
+      document.getElementById('finalPrizeSection').classList.remove('show');
+      renderHistory();
+    }
+
+    function handleSpin() {
+      if (playsRemaining === 0) return;
+      
+      const validBalls = ballValues.filter(b => b !== '').map(b => parseInt(b));
+      if (validBalls.length === 0) return;
+      
+      let total = 0;
+      const ballsInfo = [];
+      
+      validBalls.forEach(ballNum => {
+        const ball = ballColors.find(b => b.number === ballNum);
+        if (ball) {
+          total += ball.points;
+          ballsInfo.push({ num: ballNum, ball: ball });
+        }
+      });
+      
+      totalAccumulatedPoints += total;
+      playsRemaining--;
+      
+      const range = getRangeForTotal(total);
+      const prize = getPrizeForTotal(total);
+      
+      history.unshift({
+        playNumber: history.length + 1,
+        balls: ballsInfo,
+        total: total,
+        range: range,
+        prize: prize,
+        accumulatedTotal: totalAccumulatedPoints
+      });
+      
+      document.getElementById('playsRemaining').textContent = playsRemaining;
+      document.getElementById('totalAccumulatedPoints').textContent = totalAccumulatedPoints;
+      
+      // Show result
+      document.getElementById('resultEmoji').textContent = range.emoji;
+      document.getElementById('resultTitle').textContent = 
+        range.type === 'special' ? '🎊 ¡PREMIO ESPECIAL!' :
+        range.type === 'positive' ? '🎉 ¡Felicidades!' :
+        range.type === 'negative' ? '😢 Petit Booh' :
+        '🔄 ¡Otra Oportunidad!';
+      document.getElementById('resultPrize').textContent = prize;
+      
+      const resultCard = document.getElementById('resultCard');
+      resultCard.classList.add('show');
+      
+      if (range.type === 'special') {
+        resultCard.style.background = 'linear-gradient(135deg, #ffd700 0%, #ffed4e 100%)';
+      } else if (range.type === 'positive') {
+        resultCard.style.background = 'linear-gradient(135deg, #d4a574 0%, #c19a6b 100%)';
+      } else if (range.type === 'negative') {
+        resultCard.style.background = 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)';
+      } else {
+        resultCard.style.background = 'linear-gradient(135deg, #3498db 0%, #2980b9 100%)';
+      }
+      
+      renderHistory();
+      
+      // Check if all plays are done
+      if (playsRemaining === 0) {
+        setTimeout(() => {
+          showFinalPrize();
+        }, 2000);
+      }
+    }
+
+    function showFinalPrize() {
+      const finalRange = getRangeForTotal(totalAccumulatedPoints);
+      const finalPrize = getPrizeForTotal(totalAccumulatedPoints);
+      
+      document.getElementById('finalPrizeEmoji').textContent = finalRange.emoji;
+      document.getElementById('finalTotalPoints').textContent = totalAccumulatedPoints;
+      document.getElementById('finalPrizeText').textContent = finalPrize;
+      document.getElementById('finalPrizeSection').classList.add('show');
+      
+      // Scroll to final prize
+      document.getElementById('finalPrizeSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function handleReset() {
+      ballValues = ['', '', '', '', '', ''];
+      document.getElementById('resultCard').classList.remove('show');
+      renderBallInputs();
+      updateTotal();
+    }
+
+    function renderHistory() {
+      const historyList = document.getElementById('historyList');
+      
+      if (history.length === 0) {
+        historyList.innerHTML = '<p style="text-align: center; color: #8d6e63; font-style: italic;">No hay jugadas todavía</p>';
+        return;
+      }
+      
+      historyList.innerHTML = history.map(play => {
+        const ballsDisplay = play.balls.map(b => `${b.ball.emoji}${b.num}`).join(' + ');
+        return `
+        <div class="history-item ${play.range.type}">
+          <div class="history-header">
+            <span class="history-play">Jugada #${play.playNumber}</span>
+            <span class="history-balls">${ballsDisplay} = ${play.total}</span>
+          </div>
+          <div class="history-content">
+            <div class="history-ball">
+              <span class="history-emoji">${play.range.emoji}</span>
+              <span style="font-weight: 600; color: #3e2723; font-size: 0.875rem;">${play.range.name}</span>
+            </div>
+          </div>
+          <div class="history-prize">${play.prize}</div>
+          <div style="text-align: right; font-size: 0.75rem; color: #6d4c41; margin-top: 0.25rem; font-weight: bold;">
+            Total acumulado: ${play.accumulatedTotal} pts
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    // Event Listeners
+    document.getElementById('spinBtn').addEventListener('click', handleSpin);
+    document.getElementById('resetBtn').addEventListener('click', handleReset);
+
+    document.querySelectorAll('.purchase-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const plays = parseInt(btn.dataset.plays);
+        const price = parseInt(btn.dataset.price);
+        handlePurchase(plays, price);
+      });
+    });
+
+    // Initialize
+    renderGumballs();
+    renderBallInputs();
+    renderLegend();
+    renderBallsEdit();
+    renderPrizesEdit();
+    updateTotal();
+  </script>
+</body>
+</html>
